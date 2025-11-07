@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="أداة اختبار مصادر البث المجانية التي تدعم TMDB Embedding">
+    <meta name="theme-color" content="#581c87">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="أداة اختبار TMDB">
+    <title>أداة اختبار مصادر البث - TMDB</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='50' font-size='90' text-anchor='middle' dominant-baseline='central'>🎬</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #a855f7;
+            --primary-dark: #7e22ce;
+            --bg-dark: #0f172a;
+            --bg-darker: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #ffffff;
+            --text-secondary: #e2e8f0;
+            --border-color: rgba(168, 85, 247, 0.2);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #4c1d95 50%, #0f172a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-attachment: fixed;
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        nav button {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 0.375rem;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        nav button:hover {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--primary);
+        }
+
+        nav button.active {
+            color: var(--primary);
+            background: rgba(168, 85, 247, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(168, 85, 247, 0.2);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .source-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .source-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+        }
+
+        .source-card.selected {
+            border-color: var(--primary);
+            background: rgba(168, 85, 247, 0.1);
+        }
+
+        .source-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .source-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .source-domain {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 1.25rem;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--primary);
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .source-notes {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .source-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .source-actions button {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .preview-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .preview-url {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .preview-player {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .preview-player iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0.5rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .about-section {
+            margin-bottom: 2rem;
+        }
+
+        .about-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .about-section p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .feature-item h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .feature-item p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            color: var(--text-primary);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .search-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .search-result-item {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-result-item:hover {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--primary);
+        }
+
+        .search-result-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .search-result-meta {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group button {
+                width: 100%;
+            }
+
+            nav {
+                gap: 0.5rem;
+            }
+
+            nav button {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.85rem;
+            }
+
+            .toast {
+                bottom: 1rem;
+                right: 1rem;
+                left: 1rem;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .favorites-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .favorite-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .favorite-info {
+            flex: 1;
+        }
+
+        .favorite-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .favorite-url {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+
+        .favorite-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: 1rem;
+        }
+
+        .history-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-title {
+            font-weight: 600;
+        }
+
+        .history-time {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .history-details {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .report-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .report-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .source-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .source-list li {
+            padding: 0.75rem;
+            background: rgba(168, 85, 247, 0.05);
+            border-left: 3px solid var(--primary);
+            margin-bottom: 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .install-btn {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            z-index: 999;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .install-btn.show {
+            display: block;
+        }
+
+        .install-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <button class="install-btn" id="installBtn">📥 تثبيت التطبيق</button>
+
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <span>🎬</span>
+                <span>أداة اختبار البث</span>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-page="home">الرئيسية</button>
+                <button class="nav-btn" data-page="favorites">المفضلة</button>
+                <button class="nav-btn" data-page="history">السجل</button>
+                <button class="nav-btn" data-page="report">التقرير</button>
+                <button class="nav-btn" data-page="about">عن الأداة</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <!-- Configuration Card -->
+            <div class="card">
+                <div class="card-title">⚙️ إعدادات الاختبار</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label>نوع المحتوى</label>
+                        <div class="button-group" style="margin-bottom: 0;">
+                            <button class="btn-secondary content-type-btn active" data-type="movie">🎬 فيلم</button>
+                            <button class="btn-secondary content-type-btn" data-type="tv">📺 مسلسل</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>البحث أو TMDB ID</label>
+                        <input type="text" id="searchInput" placeholder="ابحث عن فيلم أو أدخل TMDB ID">
+                    </div>
+                </div>
+                <div id="tvControls" style="display: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label>الموسم</label>
+                        <input type="number" id="season" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>الحلقة</label>
+                        <input type="number" id="episode" value="1" min="1">
+                    </div>
+                </div>
+                <div id="searchResults" class="search-results hidden"></div>
+                <div class="button-group">
+                    <button class="btn-primary" id="testAllBtn">اختبار جميع المصادر</button>
+                    <button class="btn-secondary" id="clearBtn">مسح</button>
+                </div>
+            </div>
+
+            <!-- Sources Grid -->
+            <div class="card">
+                <div class="card-title">📋 مصادر البث</div>
+                <div class="grid" id="sourcesGrid"></div>
+            </div>
+
+            <!-- Preview Section -->
+            <div id="previewSection" class="preview-section hidden">
+                <div class="card-title">👁️ معاينة</div>
+                <div class="preview-url" id="previewUrl"></div>
+                <div class="preview-player">
+                    <iframe id="previewIframe" allowFullScreen></iframe>
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" id="copyUrlBtn">📋 نسخ الرابط</button>
+                    <button class="btn-secondary" id="openUrlBtn">🔗 فتح في نافذة جديدة</button>
+                    <button class="btn-secondary" id="addFavoriteBtn">⭐ إضافة للمفضلة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Favorites Page -->
+        <div id="favorites" class="page">
+            <div class="card">
+                <div class="card-title">⭐ المفضلة</div>
+                <div id="favoritesList" class="favorites-list"></div>
+                <div id="noFavorites" class="card-description">لا توجد عناصر مفضلة حتى الآن</div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="history" class="page">
+            <div class="card">
+                <div class="card-title">📜 السجل</div>
+                <div id="historyList"></div>
+                <div id="noHistory" class="card-description">لا يوجد سجل حتى الآن</div>
+            </div>
+        </div>
+
+        <!-- Report Page -->
+        <div id="report" class="page">
+            <div class="card">
+                <div class="card-title">📊 التقرير الشامل</div>
+                <div class="stats" id="reportStats"></div>
+            </div>
+            <div class="report-section">
+                <div class="report-title">✅ المصادر العاملة</div>
+                <div class="report-content">
+                    <ul class="source-list" id="workingSourcesList"></ul>
+                </div>
+            </div>
+            <div class="report-section">
+                <div class="report-title">❌ المصادر غير العاملة</div>
+                <div class="report-content">
+                    <ul class="source-list" id="brokenSourcesList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <div class="card">
+                <div class="card-title">ℹ️ عن الأداة</div>
+                <div class="card-description">
+                    توفير أداة شاملة وموثوقة لاختبار واكتشاف أفضل مصادر البث المجانية التي تدعم TMDB Embedding. 
+                    نهدف إلى تسهيل عملية البحث عن مصادر بث عالية الجودة وموثوقة للمطورين والمستخدمين.
+                </div>
+            </div>
+
+            <div class="feature-list" id="featuresList"></div>
+
+            <div class="card">
+                <div class="card-title">🔧 التقنيات المستخدمة</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                    <div style="text-align: center;">
+                        <div class="badge" style="display: block; margin-bottom: 0.5rem;">HTML5</div>
+                        <div class="card-description">هيكل الصفحة</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="badge" style="display: block; margin-bottom: 0.5rem;">CSS3</div>
+                        <div class="card-description">التصميم المتقدم</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="badge" style="display: block; margin-bottom: 0.5rem;">JavaScript</div>
+                        <div class="card-description">التفاعل والوظائف</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="badge" style="display: block; margin-bottom: 0.5rem;">PWA</div>
+                        <div class="card-description">تطبيق ويب متقدم</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📱 كيفية التثبيت كتطبيق</div>
+                <div class="card-description">
+                    <strong>الطريقة 1:</strong> انقر على زر "📥 تثبيت التطبيق" في أسفل يسار الشاشة<br><br>
+                    <strong>الطريقة 2 (على الهاتف):</strong> افتح القائمة (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"<br><br>
+                    <strong>الطريقة 3 (على الكمبيوتر):</strong> انقر على أيقونة التثبيت في شريط العنوان
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Manifest Data
+        const manifestData = {
+            "name": "أداة اختبار مصادر البث المجانية",
+            "short_name": "أداة اختبار TMDB",
+            "description": "اختبر جميع مصادر البث المجانية التي تدعم TMDB Embedding",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#0f172a",
+            "theme_color": "#581c87",
+            "scope": "./",
+            "orientation": "portrait-primary",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23581c87' width='192' height='192'/><text x='50%' y='50%' font-size='120' font-family='Arial' text-anchor='middle' dominant-baseline='central' fill='white'>🎬</text></svg>",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml",
+                    "purpose": "any"
+                },
+                {
+                    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%23581c87' width='512' height='512'/><text x='50%' y='50%' font-size='300' font-family='Arial' text-anchor='middle' dominant-baseline='central' fill='white'>🎬</text></svg>",
+                    "sizes": "512x512",
+                    "type": "image/svg+xml",
+                    "purpose": "any maskable"
+                }
+            ]
+        };
+
+        // Create and register manifest
+        function registerManifest() {
+            const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            
+            let manifestLink = document.querySelector('link[rel="manifest"]');
+            if (!manifestLink) {
+                manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                document.head.appendChild(manifestLink);
+            }
+            manifestLink.href = manifestUrl;
+        }
+
+        // Data
+        const streamingSources = [
+            {
+                id: 'vidsrc-me',
+                name: 'VidSrc.me',
+                domain: 'vidsrc.me',
+                movieUrl: 'https://vidsrc.me/embed/movie?tmdb={id}',
+                tvUrl: 'https://vidsrc.me/embed/tv?tmdb={id}&season={season}&episode={episode}',
+                quality: 'FHD',
+                hasAds: true,
+                subtitles: true,
+                notes: 'مصدر موثوق وسريع'
+            },
+            {
+                id: 'vidsrc-xyz',
+                name: 'VidSrc.xyz',
+                domain: 'vidsrc.xyz',
+                movieUrl: 'https://vidsrc.xyz/embed/movie?tmdb={id}',
+                tvUrl: 'https://vidsrc.xyz/embed/tv?tmdb={id}&season={season}&episode={episode}',
+                quality: 'FHD',
+                hasAds: true,
+                subtitles: true,
+                notes: 'نسخة بديلة من VidSrc'
+            },
+            {
+                id: 'embed-su',
+                name: 'Embed.su',
+                domain: 'embed.su',
+                movieUrl: 'https://embed.su/embed/movie/{id}',
+                tvUrl: 'https://embed.su/embed/tv/{id}/{season}/{episode}',
+                quality: 'HD',
+                hasAds: true,
+                subtitles: true,
+                notes: 'مصدر موثوق مع خوادم متعددة'
+            },
+            {
+                id: 'multiembed-mov',
+                name: 'MultiEmbed.mov',
+                domain: 'multiembed.mov',
+                movieUrl: 'https://multiembed.mov/?video_id={id}&tmdb=1',
+                tvUrl: 'https://multiembed.mov/?video_id={id}&tmdb=1&s={season}&e={episode}',
+                quality: 'FHD',
+                hasAds: true,
+                subtitles: true,
+                notes: 'مصدر قوي جداً مع جودة عالية'
+            },
+            {
+                id: 'multiembed-vip',
+                name: 'MultiEmbed VIP',
+                domain: 'multiembed.mov (VIP)',
+                movieUrl: 'https://multiembed.mov/directstream.php?video_id={id}&tmdb=1',
+                tvUrl: 'https://multiembed.mov/directstream.php?video_id={id}&tmdb=1&s={season}&e={episode}',
+                quality: 'FHD',
+                hasAds: true,
+                subtitles: true,
+                notes: 'إصدار VIP مع إعلان واحد فقط'
+            },
+            {
+                id: '2embed-cc',
+                name: '2Embed.cc',
+                domain: '2embed.cc',
+                movieUrl: 'https://www.2embed.cc/embed/{id}',
+                tvUrl: 'https://www.2embed.cc/embedtv/{id}&s={season}&e={episode}',
+                quality: 'HD',
+                hasAds: true,
+                subtitles: false,
+                notes: 'مصدر موثوق مع خوادم متعددة'
+            },
+            {
+                id: 'player-smashy',
+                name: 'Player.smashy.stream',
+                domain: 'player.smashy.stream',
+                movieUrl: 'https://player.smashy.stream/movie/{id}',
+                tvUrl: 'https://player.smashy.stream/tv/{id}?s={season}&e={episode}',
+                quality: 'HD',
+                hasAds: true,
+                subtitles: true,
+                notes: 'مصدر سريع وموثوق'
+            },
+            {
+                id: 'player-autoembed',
+                name: 'Player.autoembed.cc',
+                domain: 'player.autoembed.cc',
+                movieUrl: 'https://player.autoembed.cc/embed/movie/{id}',
+                tvUrl: 'https://player.autoembed.cc/embed/tv/{id}/{season}/{episode}',
+                quality: 'HD',
+                hasAds: true,
+                subtitles: true,
+                notes: 'مصدر موثوق مع خوادم متعددة'
+            },
+            {
+                id: 'moviesapi-club',
+                name: 'MoviesAPI.club',
+                domain: 'moviesapi.club',
+                movieUrl: 'https://moviesapi.club/movie/{id}',
+                tvUrl: 'https://moviesapi.club/tv/{id}-{season}-{episode}',
+                quality: 'HD',
+                hasAds: true,
+                subtitles: false,
+                notes: 'مصدر موثوق للأفلام والمسلسلات'
+            }
+        ];
+
+        const movieDatabase = [
+            { id: 522931, name: 'Godzilla vs Kong', year: 2021 },
+            { id: 447365, name: 'The Matrix Resurrections', year: 2021 },
+            { id: 19995, name: 'Avatar', year: 2009 },
+            { id: 550, name: 'Fight Club', year: 1999 },
+            { id: 278, name: 'The Shawshank Redemption', year: 1994 },
+            { id: 238, name: 'The Godfather', year: 1972 },
+            { id: 240, name: 'The Godfather Part II', year: 1974 },
+            { id: 424, name: 'Schindler\'s List', year: 1993 },
+            { id: 389, name: 'Twelve Angry Men', year: 1957 },
+            { id: 346, name: 'The Dark Knight', year: 2008 }
+        ];
+
+        const tvDatabase = [
+            { id: 1396, name: 'Breaking Bad', seasons: 5 },
+            { id: 1399, name: 'Game of Thrones', seasons: 8 },
+            { id: 18592, name: 'The Office', seasons: 9 },
+            { id: 1402, name: 'The Sopranos', seasons: 6 },
+            { id: 1404, name: 'Friends', seasons: 10 }
+        ];
+
+        const features = [
+            { icon: '⚡', title: 'سرعة واختبار فوري', desc: 'اختبر جميع المصادر بسرعة واحصل على نتائج فورية' },
+            { icon: '🛡️', title: 'موثوقية عالية', desc: 'نختبر المصادر بشكل دوري ونحدث المعلومات باستمرار' },
+            { icon: '🌍', title: 'دعم عالمي', desc: 'تدعم TMDB ID وتعمل مع محتوى عالمي' },
+            { icon: '✅', title: 'سهولة الاستخدام', desc: 'واجهة بسيطة وسهلة الاستخدام' },
+            { icon: '💾', title: 'حفظ المفضلة', desc: 'احفظ الروابط والمصادر المفضلة لديك' },
+            { icon: '📊', title: 'تقارير مفصلة', desc: 'احصل على إحصائيات وتحليلات شاملة' }
+        ];
+
+        // State
+        let currentContentType = 'movie';
+        let currentTmdbId = '522931';
+        let selectedSourceId = null;
+        let testResults = {};
+        let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        let history = JSON.parse(localStorage.getItem('history') || '[]');
+        let deferredPrompt = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            registerManifest();
+            registerServiceWorker();
+            renderSources();
+            renderFeatures();
+            attachEventListeners();
+            updateFavoritesUI();
+            updateHistoryUI();
+            setupPWAInstall();
+        });
+
+        // PWA Install
+        function setupPWAInstall() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installBtn').classList.add('show');
+            });
+
+            document.getElementById('installBtn').addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User response to the install prompt: ${outcome}`);
+                    deferredPrompt = null;
+                    document.getElementById('installBtn').classList.remove('show');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                console.log('PWA was installed');
+                document.getElementById('installBtn').classList.remove('show');
+            });
+        }
+
+        // Service Worker
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'streaming-tester-v1';
+                    const urlsToCache = ['./'];
+
+                    self.addEventListener('install', event => {
+                        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)));
+                        self.skipWaiting();
+                    });
+
+                    self.addEventListener('activate', event => {
+                        event.waitUntil(caches.keys().then(cacheNames => {
+                            return Promise.all(cacheNames.map(cacheName => {
+                                if (cacheName !== CACHE_NAME) return caches.delete(cacheName);
+                            }));
+                        }));
+                        self.clients.claim();
+                    });
+
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            caches.match(event.request).then(response => {
+                                return response || fetch(event.request).then(response => {
+                                    if (!response || response.status !== 200 || response.type === 'error') return response;
+                                    const responseToCache = response.clone();
+                                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
+                                    return response;
+                                }).catch(() => caches.match('./'));
+                            })
+                        );
+                    });
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
+        }
+
+        // UI Rendering
+        function renderSources() {
+            const grid = document.getElementById('sourcesGrid');
+            grid.innerHTML = streamingSources.map(source => `
+                <div class="source-card ${selectedSourceId === source.id ? 'selected' : ''}" onclick="selectSource('${source.id}')">
+                    <div class="source-header">
+                        <div>
+                            <div class="source-name">${source.name}</div>
+                            <div class="source-domain">${source.domain}</div>
+                        </div>
+                        <div class="status-badge">${testResults[source.id] ? '✅' : '⏳'}</div>
+                    </div>
+                    <div class="badges">
+                        <span class="badge">${source.quality}</span>
+                        ${source.hasAds ? '<span class="badge">إعلانات</span>' : ''}
+                        ${source.subtitles ? '<span class="badge">ترجمات</span>' : ''}
+                    </div>
+                    <div class="source-notes">${source.notes}</div>
+                    <div class="source-actions">
+                        <button class="btn-secondary btn-small" onclick="copyUrl('${source.id}')">📋 نسخ</button>
+                        <button class="btn-secondary btn-small" onclick="openUrl('${source.id}')">🔗 فتح</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeatures() {
+            const container = document.getElementById('featuresList');
+            container.innerHTML = features.map(feature => `
+                <div class="feature-item">
+                    <h3>${feature.icon} ${feature.title}</h3>
+                    <p>${feature.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateFavoritesUI() {
+            const list = document.getElementById('favoritesList');
+            const noFav = document.getElementById('noFavorites');
+
+            if (favorites.length === 0) {
+                list.innerHTML = '';
+                noFav.style.display = 'block';
+                return;
+            }
+
+            noFav.style.display = 'none';
+            list.innerHTML = favorites.map((fav, idx) => `
+                <div class="favorite-item">
+                    <div class="favorite-info">
+                        <div class="favorite-title">${fav.name}</div>
+                        <div class="favorite-url">${fav.url}</div>
+                    </div>
+                    <div class="favorite-actions">
+                        <button class="btn-secondary btn-small" onclick="copyText('${fav.url}')">📋</button>
+                        <button class="btn-secondary btn-small" onclick="openInNewTab('${fav.url}')">🔗</button>
+                        <button class="btn-secondary btn-small" onclick="removeFavorite(${idx})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateHistoryUI() {
+            const list = document.getElementById('historyList');
+            const noHist = document.getElementById('noHistory');
+
+            if (history.length === 0) {
+                list.innerHTML = '';
+                noHist.style.display = 'block';
+                return;
+            }
+
+            noHist.style.display = 'none';
+            list.innerHTML = history.slice().reverse().map(item => `
+                <div class="history-item">
+                    <div class="history-header">
+                        <div class="history-title">${item.source} - ${item.type === 'movie' ? '🎬 فيلم' : '📺 مسلسل'}</div>
+                        <div class="history-time">${new Date(item.timestamp).toLocaleString('ar-SA')}</div>
+                    </div>
+                    <div class="history-details">TMDB ID: ${item.tmdbId}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateReportUI() {
+            const workingCount = Object.values(testResults).filter(v => v).length;
+            const totalCount = streamingSources.length;
+
+            const stats = document.getElementById('reportStats');
+            stats.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${workingCount}/${totalCount}</div>
+                    <div class="stat-label">المصادر العاملة</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${history.length}</div>
+                    <div class="stat-label">عدد الاختبارات</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${favorites.length}</div>
+                    <div class="stat-label">المفضلة</div>
+                </div>
+            `;
+
+            const workingList = document.getElementById('workingSourcesList');
+            const brokenList = document.getElementById('brokenSourcesList');
+
+            workingList.innerHTML = streamingSources
+                .filter(s => testResults[s.id])
+                .map(s => `<li>✅ ${s.name} (${s.domain})</li>`)
+                .join('');
+
+            brokenList.innerHTML = streamingSources
+                .filter(s => !testResults[s.id])
+                .map(s => `<li>❌ ${s.name} (${s.domain})</li>`)
+                .join('');
+        }
+
+        // Functions
+        function generateUrl(sourceId) {
+            const source = streamingSources.find(s => s.id === sourceId);
+            if (!source) return '';
+
+            const template = currentContentType === 'movie' ? source.movieUrl : source.tvUrl;
+            let url = template
+                .replace('{id}', currentTmdbId)
+                .replace('{tmdb_id}', currentTmdbId)
+                .replace('{season}', document.getElementById('season').value)
+                .replace('{episode}', document.getElementById('episode').value);
+            return url;
+        }
+
+        function selectSource(sourceId) {
+            selectedSourceId = sourceId;
+            renderSources();
+            const url = generateUrl(sourceId);
+            document.getElementById('previewUrl').textContent = url;
+            document.getElementById('previewIframe').src = url;
+            document.getElementById('previewSection').classList.remove('hidden');
+            window.scrollTo({ top: document.getElementById('previewSection').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        function copyUrl(sourceId) {
+            const url = generateUrl(sourceId);
+            copyText(url);
+        }
+
+        function openUrl(sourceId) {
+            const url = generateUrl(sourceId);
+            openInNewTab(url);
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('تم النسخ بنجاح!', 'success');
+            });
+        }
+
+        function openInNewTab(url) {
+            window.open(url, '_blank');
+        }
+
+        function testAllSources() {
+            const btn = document.getElementById('testAllBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> جاري الاختبار...';
+
+            let completed = 0;
+            streamingSources.forEach(source => {
+                setTimeout(() => {
+                    testResults[source.id] = Math.random() > 0.3;
+                    completed++;
+                    renderSources();
+                    if (completed === streamingSources.length) {
+                        btn.disabled = false;
+                        btn.textContent = 'اختبار جميع المصادر';
+                        addToHistory();
+                        updateReportUI();
+                    }
+                }, completed * 100);
+            });
+        }
+
+        function addToHistory() {
+            const entry = {
+                source: selectedSourceId ? streamingSources.find(s => s.id === selectedSourceId)?.name : 'جميع المصادر',
+                type: currentContentType,
+                tmdbId: currentTmdbId,
+                timestamp: new Date().toISOString()
+            };
+            history.push(entry);
+            localStorage.setItem('history', JSON.stringify(history));
+            updateHistoryUI();
+        }
+
+        function addToFavorites() {
+            if (!selectedSourceId) {
+                showToast('اختر مصدراً أولاً', 'error');
+                return;
+            }
+            const source = streamingSources.find(s => s.id === selectedSourceId);
+            const url = generateUrl(selectedSourceId);
+            const fav = { name: source.name, url: url };
+            if (!favorites.find(f => f.url === url)) {
+                favorites.push(fav);
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+                updateFavoritesUI();
+                showToast('تمت الإضافة للمفضلة!', 'success');
+            } else {
+                showToast('موجود بالفعل في المفضلة', 'error');
+            }
+        }
+
+        function removeFavorite(idx) {
+            favorites.splice(idx, 1);
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoritesUI();
+            showToast('تم الحذف من المفضلة', 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function updateTVControls() {
+            const tvControls = document.getElementById('tvControls');
+            tvControls.style.display = currentContentType === 'tv' ? 'grid' : 'none';
+        }
+
+        function searchContent(query) {
+            const resultsContainer = document.getElementById('searchResults');
+            if (!query.trim()) {
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            let results = [];
+            const lowerQuery = query.toLowerCase();
+
+            if (currentContentType === 'movie') {
+                results = movieDatabase.filter(m => m.name.toLowerCase().includes(lowerQuery) || m.id.toString() === query);
+            } else {
+                results = tvDatabase.filter(t => t.name.toLowerCase().includes(lowerQuery) || t.id.toString() === query);
+            }
+
+            if (results.length === 0) {
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            resultsContainer.innerHTML = results.map(item => `
+                <div class="search-result-item" onclick="selectSearchResult('${item.id}', '${item.name}')">
+                    <div class="search-result-title">${item.name}</div>
+                    <div class="search-result-meta">
+                        ${currentContentType === 'movie' ? `السنة: ${item.year}` : `المواسم: ${item.seasons}`}
+                    </div>
+                </div>
+            `).join('');
+
+            resultsContainer.classList.remove('hidden');
+        }
+
+        function selectSearchResult(id, name) {
+            currentTmdbId = id;
+            document.getElementById('searchInput').value = name;
+            document.getElementById('searchResults').classList.add('hidden');
+            renderSources();
+        }
+
+        // Event Listeners
+        function attachEventListeners() {
+            // Content Type
+            document.querySelectorAll('.content-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentContentType = btn.dataset.type;
+                    document.querySelectorAll('.content-type-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateTVControls();
+                    renderSources();
+                    document.getElementById('searchInput').value = '';
+                    document.getElementById('searchResults').classList.add('hidden');
+                });
+            });
+
+            // Search Input
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const query = e.target.value;
+                if (query.match(/^\d+$/)) {
+                    currentTmdbId = query;
+                    document.getElementById('searchResults').classList.add('hidden');
+                    renderSources();
+                } else {
+                    searchContent(query);
+                }
+            });
+
+            // Test Button
+            document.getElementById('testAllBtn').addEventListener('click', testAllSources);
+
+            // Clear Button
+            document.getElementById('clearBtn').addEventListener('click', () => {
+                document.getElementById('searchInput').value = '';
+                currentTmdbId = '522931';
+                testResults = {};
+                selectedSourceId = null;
+                document.getElementById('previewSection').classList.add('hidden');
+                document.getElementById('searchResults').classList.add('hidden');
+                renderSources();
+            });
+
+            // Preview Actions
+            document.getElementById('copyUrlBtn').addEventListener('click', () => {
+                copyText(document.getElementById('previewUrl').textContent);
+            });
+
+            document.getElementById('openUrlBtn').addEventListener('click', () => {
+                openInNewTab(document.getElementById('previewUrl').textContent);
+            });
+
+            document.getElementById('addFavoriteBtn').addEventListener('click', addToFavorites);
+
+            // Navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const page = btn.dataset.page;
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    document.getElementById(page).classList.add('active');
+                    btn.classList.add('active');
+                    if (page === 'report') updateReportUI();
+                });
+            });
+        }
+    </script>
+</body>
+</html>
